@@ -44,6 +44,8 @@ function validateContent(input) {
   return {
     title: requiredText(input.title, "Title", 200),
     subtitle: requiredText(input.subtitle, "Subtitle", 1000),
+    registrationTitle: requiredText(input.registrationTitle ?? input.title, "Registration title", 200),
+    registrationDescription: requiredText(input.registrationDescription ?? input.subtitle, "Registration description", 1000),
     eventAt,
     hostVideoUrl: input.hostVideoUrl === "" ? "" : youtubeLink(input.hostVideoUrl, "Host video"),
     outcomes: list(input.outcomes, "Outcomes", 5, 5).map((text, index) => requiredText(text, "Outcome " + (index + 1), 1000)),

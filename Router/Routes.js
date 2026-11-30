@@ -430,6 +430,7 @@ router.delete(
 );
 
 router.get("/landing-page-content", LandingPageController.getLandingPage);
+router.post("/reserve-lead", require("../Controllers/ReserveLeadController").registerLead);
 router.put("/landing-page-content", AdminAuthMiddleware, LandingPageController.updateLandingPage);
 
 router.post("/auth/login", DashboardLoginAuthController.login);
