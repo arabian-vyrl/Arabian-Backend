@@ -21,14 +21,14 @@ const escapeHtml = (value) =>
 async function sendWebinarEmail(
   to,
   firstName,
-  { webinarUrl, webinarAt },
+  { webinarUrl = "", webinarAt = "" },
   visitorTimeZone,
 ) {
-  if (!webinarUrl || !webinarAt) {
-    console.warn("Webinar email skipped: the webinar link or date is not set.");
+  if (!webinarUrl && !webinarAt) {
+    console.warn("Webinar email skipped: no webinar link or date is set.");
     return false;
   }
-  const date = new Date(webinarAt);
+  const date = new Date(webinarAt || NaN);
   // Same rule as the landing page: UK visitors get UK time, everyone else UAE time.
   const isUk = visitorTimeZone === "Europe/London";
   const timeZone = isUk ? "Europe/London" : "Asia/Dubai";
@@ -45,6 +45,9 @@ async function sendWebinarEmail(
   });
   const time = format("en-US", { hour: "numeric", minute: "2-digit" });
   const link = escapeHtml(webinarUrl);
+  const joinText = day
+    ? "Please use the link below to join the webinar at the scheduled time."
+    : "Please use the link below to join the webinar.";
 
   await mailer.sendMail({
     from: { name: "BARNES Dubai", address: process.env.ZOHO_USER },
@@ -61,11 +64,13 @@ async function sendWebinarEmail(
       ]
         .filter(Boolean)
         .join("\n"),
-      "Please use the link below to join the webinar at the scheduled time.",
-      `Join the Webinar: ${webinarUrl}`,
+      webinarUrl && joinText,
+      webinarUrl && `Join the Webinar: ${webinarUrl}`,
       "We look forward to sharing valuable insights and welcoming you to the session.",
       "Warm regards,\nThe BARNES Dubai Team",
-    ].join("\n\n"),
+    ]
+      .filter(Boolean)
+      .join("\n\n"),
     html: `<div style="font-family:Arial,sans-serif;line-height:1.6;color:#1a1a1a">
             <p>Dear ${escapeHtml(firstName)},</p>
             <p>Thank you for registering for our upcoming Investing in Dubai webinar. We are delighted to confirm your participation and look forward to welcoming you.</p>
@@ -75,9 +80,13 @@ async function sendWebinarEmail(
               ${time ? `Time: ${time} (${zoneLabel})<br>` : ""}
               Location: Online Webinar
             </p>
-            <p>Please use the link below to join the webinar at the scheduled time.</p>
+            ${
+              link
+                ? `<p>${joinText}</p>
             <p><a href="${link}" style="display:inline-block;padding:12px 24px;background:#1a1a1a;color:#ffffff;text-decoration:none;border-radius:4px">Join the Webinar</a></p>
-            <p>If the button above does not work, please copy and paste the following link into your browser:<br>${link}</p>
+            <p>If the button above does not work, please copy and paste the following link into your browser:<br>${link}</p>`
+                : ""
+            }
             <p>We look forward to sharing valuable insights and welcoming you to the session.</p>
             <p>Warm regards,<br>The BARNES Dubai Team</p>
           </div>`,
