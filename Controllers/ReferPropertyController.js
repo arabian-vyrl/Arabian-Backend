@@ -343,16 +343,18 @@ const ReferProperty = async (req, res) => {
 
     const allTrackingCodes = previousReferrals.map((r) => r.tracking_code);
     const transporter = nodemailer.createTransport({
-      service: "gmail",
+      host: "smtp.zoho.com",
+      port: 465,
+      secure: true,
       auth: {
-        user: process.env.NODE_MAILER_EMAIL,
-        pass: process.env.NODE_MAILER_PASSWORD,
+        user: process.env.ZOHO_USER,
+        pass: process.env.ZOHO_APP_PASSWORD,
       },
     });
     const sendEmail = async (to, subject, html, attachments = []) => {
       try {
         await transporter.sendMail({
-          from: process.env.NODE_EMAIL,
+          from: process.env.ZOHO_USER,
           to,
           subject,
           html,
@@ -946,16 +948,18 @@ const ReferTrackResetPassword = async (req, res) => {
       },
     );
     const transporter = nodemailer.createTransport({
-      service: "gmail",
+      host: "smtp.zoho.com",
+      port: 465,
+      secure: true,
       auth: {
-        user: process.env.NODE_MAILER_EMAIL,
-        pass: process.env.NODE_MAILER_PASSWORD,
+        user: process.env.ZOHO_USER,
+        pass: process.env.ZOHO_APP_PASSWORD,
       },
     });
 
     // Send email
     await transporter.sendMail({
-      from: process.env.NODE_MAILER_EMAIL,
+      from: process.env.ZOHO_USER,
       to: email,
       subject: "Password Reset - Referral Tracking System",
       html: `

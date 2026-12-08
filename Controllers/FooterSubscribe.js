@@ -2,10 +2,12 @@ const nodemailer = require("nodemailer");
 const salesforceService = require("../services/SalesforceService");
 // Configure Nodemailer
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.zoho.com",
+  port: 465,
+  secure: true,
   auth: {
-    user: process.env.NODE_MAILER_EMAIL,
-    pass: process.env.NODE_MAILER_PASSWORD,
+    user: process.env.ZOHO_USER,
+    pass: process.env.ZOHO_APP_PASSWORD,
   },
 });
 
@@ -29,8 +31,9 @@ const subscribeEmail = async (req, res) => {
       });
     }
     const mailOptions = {
-      from: `"Website Subscription" <${email}>`,
-      to: process.env.NODE_MAILER_EMAIL,
+      from: `"Website Subscription" <${process.env.ZOHO_USER}>`,
+      replyTo: email,
+      to: process.env.ZOHO_USER,
       subject: "New Email Subscription",
       html: `<p>New subscriber email: <strong>${email}</strong></p>`,
     };
@@ -75,7 +78,7 @@ const subscribeEmail = async (req, res) => {
 //     // Admin email
 //     const adminMailOptions = {
 //       from: `"${type.charAt(0).toUpperCase() + type.slice(1)} Request" <${email}>`,
-//       to: process.env.NODE_MAILER_EMAIL,
+//       to: process.env.ZOHO_USER,
 //       subject: `New ${type.charAt(0).toUpperCase() + type.slice(1)} Download Request`,
 //       html: `
 //         <h3>New Download Request</h3>
@@ -92,7 +95,7 @@ const subscribeEmail = async (req, res) => {
 
 //     // User email - simple notification
 //     const userMailOptions = {
-//       from: `${process.env.NODE_MAILER_EMAIL}`,
+//       from: `${process.env.ZOHO_USER}`,
 //       to: email,
 //       subject: `Your ${type.charAt(0).toUpperCase() + type.slice(1)} Download Request`,
 //       html: `

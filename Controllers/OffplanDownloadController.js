@@ -3,10 +3,12 @@ const OffplanDownload = require("../Models/OffplanDownloadModel");
 const salesforceService = require("../services/SalesforceService");
 
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.zoho.com",
+  port: 465,
+  secure: true,
   auth: {
-    user: process.env.NODE_MAILER_EMAIL,
-    pass: process.env.NODE_MAILER_PASSWORD,
+    user: process.env.ZOHO_USER,
+    pass: process.env.ZOHO_APP_PASSWORD,
   },
 });
 
@@ -50,8 +52,8 @@ const createOffplanDownload = async (req, res) => {
 
     // 2. Send admin email
     const adminMailOptions = {
-      from: `"${typeLabel} Request" <${process.env.NODE_MAILER_EMAIL}>`,
-      to: process.env.NODE_MAILER_EMAIL,
+      from: `"${typeLabel} Request" <${process.env.ZOHO_USER}>`,
+      to: process.env.ZOHO_USER,
       subject: `New ${typeLabel} Download Request`,
       html: `
         <h3>New Download Request</h3>

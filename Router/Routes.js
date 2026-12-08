@@ -34,16 +34,15 @@ const CategoryController = require("../Controllers/CategoryController");
 // testing Routes
 const testController2 = require("../Controllers/testController2");
 const testController = require("../Controllers/testController");
-const footerSubscribeEmail = require("../Controllers/FooterSubscribe")
+const footerSubscribeEmail = require("../Controllers/FooterSubscribe");
 const express = require("express");
 const router = express.Router();
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const axios = require("axios");
-const offPlanDownloadController = require("../Controllers/OffplanDownloadController")
-const OffplanPixxiController = require("../Controllers/OFFPLAN_PIXXI/offPlanPIXXIController")
-
+const offPlanDownloadController = require("../Controllers/OffplanDownloadController");
+const OffplanPixxiController = require("../Controllers/OFFPLAN_PIXXI/offPlanPIXXIController");
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -72,11 +71,10 @@ const agentStorage = new CloudinaryStorage({
     folder: "agent-images",
     allowed_formats: ["jpg", "jpeg", "png", "gif", "webp"],
     transformation: [
-      { width: 800, height: 800, crop: "limit" }, // Max size
-      { quality: "auto" }, // Auto optimize
+      { width: 800, height: 800, crop: "limit" }, 
+      { quality: "auto" },
     ],
     public_id: (req, file) => {
-      // Generate unique filename
       const unique = Date.now() + "-" + Math.round(Math.random() * 1e9);
       return `agent-${unique}`;
     },
@@ -106,10 +104,6 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 2MB limit
 });
 
-
-
-
-
 // New Routes For Hero Controller
 const heroUpload = HeroController.upload.fields([
   { name: "image", maxCount: 1 },
@@ -117,11 +111,28 @@ const heroUpload = HeroController.upload.fields([
 ]);
 
 router.get("/get-hero", HeroController.getHero);
-router.post("/hero/upload", AdminAuthMiddleware, heroUpload, HeroController.uploadHero);
-router.put("/hero/update", AdminAuthMiddleware, heroUpload, HeroController.updateHero);
-router.delete("/hero/image", AdminAuthMiddleware, HeroController.deleteHeroImage);
-router.delete("/hero/video", AdminAuthMiddleware, HeroController.deleteHeroVideo);
-
+router.post(
+  "/hero/upload",
+  AdminAuthMiddleware,
+  heroUpload,
+  HeroController.uploadHero,
+);
+router.put(
+  "/hero/update",
+  AdminAuthMiddleware,
+  heroUpload,
+  HeroController.updateHero,
+);
+router.delete(
+  "/hero/image",
+  AdminAuthMiddleware,
+  HeroController.deleteHeroImage,
+);
+router.delete(
+  "/hero/video",
+  AdminAuthMiddleware,
+  HeroController.deleteHeroVideo,
+);
 
 // Hero Content
 // router.get("/get-hero", HeroController.getHero);
@@ -205,16 +216,21 @@ router.get(
   NewOffPlanProperties.offPlanFilterByCommunity,
 );
 
-router.get("/universalFilterNewOffPlan", NewOffPlanProperties.filterOffPlanProperties)
+router.get(
+  "/universalFilterNewOffPlan",
+  NewOffPlanProperties.filterOffPlanProperties,
+);
 
 // toggle Status of the newOffplan Properties
 router.put(
-  "/update-status-offplan-properties/:id", AdminAuthMiddleware,
+  "/update-status-offplan-properties/:id",
+  AdminAuthMiddleware,
   NewOffPlanProperties.StatusUpdateOffPlanProperties,
 );
 // Dashboard Filter
 router.get(
-  "/filter-offplan-properties", AdminAuthMiddleware,
+  "/filter-offplan-properties",
+  AdminAuthMiddleware,
   NewOffPlanProperties.filterDashboardProperties,
 );
 
@@ -225,7 +241,7 @@ router.get("/Track-Refer-Lead", ReferProperties.trackQUery);
 router.put("/Update-Refer-Lead", ReferProperties.updateQueryProgress);
 router.get("/Delete-Refer-Lead", ReferProperties.deleteQuery);
 router.post("/refer-track-logout", ReferProperties.Referrerlogout);
-router.post("/refer-password-reset", ReferProperties.ReferTrackResetPassword)
+router.post("/refer-password-reset", ReferProperties.ReferTrackResetPassword);
 
 // Blogs Api's
 router.get("/GetBlogs", Blogs.GetAllBlogs);
@@ -234,14 +250,31 @@ router.get("/SingleBlogBySlug", Blogs.getBlogBySlug);
 router.get("/DeleteBlog", AdminAuthMiddleware, Blogs.deleteBlog);
 router.get("/GetBlogByTag", Blogs.getBlogsByTags);
 router.post("/Addblog", AdminAuthMiddleware, Blogs.upload, Blogs.createBlog);
-router.put("/UpdateBlog/:id", AdminAuthMiddleware, Blogs.upload, Blogs.updateBlog);
+router.put(
+  "/UpdateBlog/:id",
+  AdminAuthMiddleware,
+  Blogs.upload,
+  Blogs.updateBlog,
+);
 router.get("/getBlogByAgent", Blogs.getBlogsByAgent);
 
 // Category Routes
-router.post("/create-category", AdminAuthMiddleware, CategoryController.createCategory);
+router.post(
+  "/create-category",
+  AdminAuthMiddleware,
+  CategoryController.createCategory,
+);
 router.get("/get-category", CategoryController.getCategories);
-router.put("/update-category", AdminAuthMiddleware, CategoryController.updateCategory);
-router.delete("/delete-category", AdminAuthMiddleware, CategoryController.deleteCategory);
+router.put(
+  "/update-category",
+  AdminAuthMiddleware,
+  CategoryController.updateCategory,
+);
+router.delete(
+  "/delete-category",
+  AdminAuthMiddleware,
+  CategoryController.deleteCategory,
+);
 
 // News Routes/
 router.get("/GetNews", News.GetAllNews);
@@ -255,43 +288,80 @@ router.put("/UpdateNews", AdminAuthMiddleware, News.upload, News.updateNews);
 // Community Guideline
 router.get("/GetCommunityGuides", CommunityGuides.getAllCommunityGuides);
 router.get("/SingleCommunityGuide", CommunityGuides.getSingleCommunityGuide);
-router.get("/DeleteCommunityGuide", AdminAuthMiddleware, CommunityGuides.deleteCommunityGuide);
+router.get(
+  "/DeleteCommunityGuide",
+  AdminAuthMiddleware,
+  CommunityGuides.deleteCommunityGuide,
+);
 router.post(
-  "/AddCommunityGuide", AdminAuthMiddleware,
+  "/AddCommunityGuide",
+  AdminAuthMiddleware,
   CommunityGuides.uploadMultiple,
   CommunityGuides.createCommunityGuide,
 );
 router.post(
-  "/UpdateCommunityGuide", AdminAuthMiddleware,
+  "/UpdateCommunityGuide",
+  AdminAuthMiddleware,
   CommunityGuides.uploadMultiple,
   CommunityGuides.updateCommunityGuide,
 );
 
 router.post("/off-plan-form", offPlanListingForm.createOffPlanContact);
-router.get("/off-plan-contacts", AdminAuthMiddleware, offPlanListingForm.getOffPlanContacts);
+router.get(
+  "/off-plan-contacts",
+  AdminAuthMiddleware,
+  offPlanListingForm.getOffPlanContacts,
+);
 router.delete(
-  "/off-plan-contacts-delete/:id", AdminAuthMiddleware,
+  "/off-plan-contacts-delete/:id",
+  AdminAuthMiddleware,
   offPlanListingForm.deleteOffPlanContact,
 );
 
-
-
 // OffPlan PIXXI Projects
-router.post("/pixxi/fetch", OffplanPixxiController.syncWellingtonPIXXIProjects)
-router.get("/offplan/projects/properties", OffplanPixxiController.getOffplanPIXXIProperties)
-router.get("/offplan/projects/slug/:slug", OffplanPixxiController.getOffplanPIXXIPropertyBySlug)
-router.get("/offplan/projects/similar/:slug", OffplanPixxiController.getSimilarOffplanPIXXIProperties)
-router.get("/offplan/projects/location-suggestions", OffplanPixxiController.getOffplanPIXXILocationSuggestions)
-router.get("/offplan/projects/developer-suggestions", OffplanPixxiController.getOffplanPIXXIDeveloperSuggestions)
-router.get("/offplan/projects/developers", OffplanPixxiController.getAllOffplanPIXXIDevelopers)
+router.post("/pixxi/fetch", OffplanPixxiController.syncWellingtonPIXXIProjects);
+router.get(
+  "/offplan/projects/properties",
+  OffplanPixxiController.getOffplanPIXXIProperties,
+);
+router.get(
+  "/offplan/projects/slug/:slug",
+  OffplanPixxiController.getOffplanPIXXIPropertyBySlug,
+);
+router.get(
+  "/offplan/projects/similar/:slug",
+  OffplanPixxiController.getSimilarOffplanPIXXIProperties,
+);
+router.get(
+  "/offplan/projects/location-suggestions",
+  OffplanPixxiController.getOffplanPIXXILocationSuggestions,
+);
+router.get(
+  "/offplan/projects/developer-suggestions",
+  OffplanPixxiController.getOffplanPIXXIDeveloperSuggestions,
+);
+router.get(
+  "/offplan/projects/developers",
+  OffplanPixxiController.getAllOffplanPIXXIDevelopers,
+);
 // router.post("/offplan/projects/backfill-slugs", OffplanPixxiController.backfillOffplanPIXXISlugs)
 
-router.post("/CreatePodcast", AdminAuthMiddleware, Podcast.upload, Podcast.createPodcast);
+router.post(
+  "/CreatePodcast",
+  AdminAuthMiddleware,
+  Podcast.upload,
+  Podcast.createPodcast,
+);
 router.get("/AllPodcasts", Podcast.getAllPodcasts);
 router.get("/SinglePodcast", Podcast.getPodcastById);
 router.get("/SinglePodcastBySlug", Podcast.getPodcastBySlug);
 router.get("/PodcastByTag", Podcast.getPodcastsByTags);
-router.post("/UpdatePodcast", AdminAuthMiddleware, Podcast.upload, Podcast.updatePodcast);
+router.post(
+  "/UpdatePodcast",
+  AdminAuthMiddleware,
+  Podcast.upload,
+  Podcast.updatePodcast,
+);
 router.get("/DeletePodcast", AdminAuthMiddleware, Podcast.deletePodcast);
 
 // router.get("/SinglePodcast", Podcast.getSinglePodcast);
@@ -310,13 +380,15 @@ router.get("/Property-location-suggestions", AllFilter.getAddressSuggestions);
 
 // AGENT API ENDPOINTS
 router.post(
-  "/register-agents", AdminAuthMiddleware,
+  "/register-agents",
+  AdminAuthMiddleware,
   agentUpload.single("imageUrl"),
   AgentController.createAgent,
 );
 // Your route is already correct!
 router.post(
-  "/update-agent", AdminAuthMiddleware,
+  "/update-agent",
+  AdminAuthMiddleware,
   agentUpload.single("image"),
   AgentController.updateAgent,
 );
@@ -329,7 +401,7 @@ router.get("/Allagents", AgentController.getAgents);
 router.get("/Agent", AgentController.getAgentById);
 router.get("/AgentByEmail", AgentController.getAgentByEmail);
 router.get("/delete-agent", AdminAuthMiddleware, AgentController.deleteAgent);
-router.get("/getAgentLanguages", AgentController.getAgentLanguages)
+router.get("/getAgentLanguages", AgentController.getAgentLanguages);
 // router.post("/backfill-agent-images", AgentController.backfillAgentCompressImages)
 
 // Leaderboard Routes
@@ -370,23 +442,34 @@ router.get(
 );
 
 router.post("/propertyValuation", propertyValuation.createPropertyValuation);
-router.get("/get-property-valuations", AdminAuthMiddleware, propertyValuation.getPropertyValuations);
+router.get(
+  "/get-property-valuations",
+  AdminAuthMiddleware,
+  propertyValuation.getPropertyValuations,
+);
 router.delete(
-  "/delete-property-valuation/:id", AdminAuthMiddleware,
+  "/delete-property-valuation/:id",
+  AdminAuthMiddleware,
   propertyValuation.deletePropertyValuation,
 );
 
 router.post("/list-property-form", propertyListForm.createPropertyListForm);
-router.get("/get-list-property-forms", AdminAuthMiddleware, propertyListForm.getPropertyListsForm);
+router.get(
+  "/get-list-property-forms",
+  AdminAuthMiddleware,
+  propertyListForm.getPropertyListsForm,
+);
 router.delete(
-  "/delete-list-property-form/:id", AdminAuthMiddleware,
+  "/delete-list-property-form/:id",
+  AdminAuthMiddleware,
   propertyListForm.deletePropertyListForm,
 );
 
 // router.post("/agent-update/:trackingCode", ReferProperties.agentUpdate)
 
 router.put(
-  "/update-community-guide-status/:id", AdminAuthMiddleware,
+  "/update-community-guide-status/:id",
+  AdminAuthMiddleware,
   CommunityGuides.updateCommunityStatus,
 );
 router.get("/get-community-guides", CommunityGuides.getAllCommunityGuideInfo);
@@ -403,16 +486,26 @@ router.get(
 );
 
 router.post("/mortgage-quote", MortgageQuote.createMortgageQuote);
-router.get("/get-all-mortgage-quote", AdminAuthMiddleware, MortgageQuote.getMortgageQuotes);
-router.delete("/delete-mortgage-quote/:id", AdminAuthMiddleware, MortgageQuote.deleteMortgageQuote);
+router.get(
+  "/get-all-mortgage-quote",
+  AdminAuthMiddleware,
+  MortgageQuote.getMortgageQuotes,
+);
+router.delete(
+  "/delete-mortgage-quote/:id",
+  AdminAuthMiddleware,
+  MortgageQuote.deleteMortgageQuote,
+);
 
 router.post("/mortgage-approval", MortgageApproval.createMortgageApproval);
 router.get(
-  "/get-all-mortgage-approvals", AdminAuthMiddleware,
+  "/get-all-mortgage-approvals",
+  AdminAuthMiddleware,
   MortgageApproval.getMortgageApprovals,
 );
 router.delete(
-  "/delete-mortgage-approval/:id", AdminAuthMiddleware,
+  "/delete-mortgage-approval/:id",
+  AdminAuthMiddleware,
   MortgageApproval.deleteMortgageApproval,
 );
 
@@ -421,17 +514,30 @@ router.post(
   RentalYieldMortgageApproval.createRentalYieldApproval,
 );
 router.get(
-  "/get-all-rental-yield-approvals", AdminAuthMiddleware,
+  "/get-all-rental-yield-approvals",
+  AdminAuthMiddleware,
   RentalYieldMortgageApproval.getRentalYieldApprovals,
 );
 router.delete(
-  "/delete-rental-yeild-approval/:id", AdminAuthMiddleware,
+  "/delete-rental-yeild-approval/:id",
+  AdminAuthMiddleware,
   RentalYieldMortgageApproval.deleteRentalYieldApproval,
 );
 
 router.get("/landing-page-content", LandingPageController.getLandingPage);
-router.post("/reserve-lead", require("../Controllers/ReserveLeadController").registerLead);
-router.put("/landing-page-content", AdminAuthMiddleware, LandingPageController.updateLandingPage);
+router.get(
+  "/landing-page-content/admin",
+  AdminAuthMiddleware,
+  LandingPageController.getAdminLandingPage,
+);
+router.post(
+  "/reserve-lead", require("../Controllers/ReserveLeadController").registerLead,
+);
+router.put(
+  "/landing-page-content",
+  AdminAuthMiddleware,
+  LandingPageController.updateLandingPage,
+);
 
 router.post("/auth/login", DashboardLoginAuthController.login);
 router.get("/auth/refresh-token", DashboardLoginAuthController.refreshToken);
@@ -450,18 +556,24 @@ router.get("/get-all-redin-data", GetLocationRedin.getAllRedinData);
 router.get("/get-coordinates", testController2.getPropertiesWithCoordinates);
 router.get("/test-controller-geo-pionts", testController.MatchgeoPiont);
 
-
 // Send Email from Footer
 router.post("/subscribe", footerSubscribeEmail.subscribeEmail);
 
-
-
 // Download Brochure & FloorPlan
-router.post("/download-request", offPlanDownloadController.createOffplanDownload);
-router.get("/get-offplan-downloads", AdminAuthMiddleware, offPlanDownloadController.getOffplanDownloads);
-router.delete("/delete-offplan-download", AdminAuthMiddleware, offPlanDownloadController.deleteOffplanDownload);
-
-
+router.post(
+  "/download-request",
+  offPlanDownloadController.createOffplanDownload,
+);
+router.get(
+  "/get-offplan-downloads",
+  AdminAuthMiddleware,
+  offPlanDownloadController.getOffplanDownloads,
+);
+router.delete(
+  "/delete-offplan-download",
+  AdminAuthMiddleware,
+  offPlanDownloadController.deleteOffplanDownload,
+);
 
 // ========== OPTIMIZED GEO POINT MATCHING ROUTES ==========
 // Option 1: Optimized non-blocking (still waits for completion but doesn't freeze server)
@@ -622,7 +734,9 @@ router.post("/list-property", ListProperty);
 router.get("/parse-xml", ParseXml.parseXmlFromUrl);
 router.get("/force-full-resync", ParseXml.forceFullResync);
 router.get("/delete-properties", ParseXml.cleanupMissingProperties);
-router.get("/delete-agent-properties", ParseXml.moveAgentPropertiesAccordingToXmlOwnership);
-
+router.get(
+  "/delete-agent-properties",
+  ParseXml.moveAgentPropertiesAccordingToXmlOwnership,
+);
 
 module.exports = router;

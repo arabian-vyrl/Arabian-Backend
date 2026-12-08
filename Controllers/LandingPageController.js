@@ -3,15 +3,28 @@ const LandingPage = require("../Models/LandingPageModel");
 const pageId = "abu-dhabi-briefing";
 
 function requiredText(value, label, limit) {
-  if (typeof value !== "string" || !value.trim() || value.trim().length > limit) {
+  if (
+    typeof value !== "string" ||
+    !value.trim() ||
+    value.trim().length > limit
+  ) {
     throw new Error(label + " must contain 1 to " + limit + " characters.");
   }
   return value.trim();
 }
 
 function list(value, label, minimum, maximum = 100) {
-  if (!Array.isArray(value) || value.length < minimum || value.length > maximum) {
-    throw new Error(label + " must contain " + (minimum === maximum ? minimum : minimum + " to " + maximum) + " items.");
+  if (
+    !Array.isArray(value) ||
+    value.length < minimum ||
+    value.length > maximum
+  ) {
+    throw new Error(
+      label +
+        " must contain " +
+        (minimum === maximum ? minimum : minimum + " to " + maximum) +
+        " items.",
+    );
   }
   return value;
 }
@@ -23,7 +36,15 @@ function youtubeLink(value, label) {
     const path = url.pathname.split("/").filter(Boolean);
     let id;
     if (url.hostname === "youtu.be") id = path[0];
-    if (["youtube.com", "www.youtube.com", "m.youtube.com", "youtube-nocookie.com", "www.youtube-nocookie.com"].includes(url.hostname)) {
+    if (
+      [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtube-nocookie.com",
+        "www.youtube-nocookie.com",
+      ].includes(url.hostname)
+    ) {
       if (path[0] === "watch") id = url.searchParams.get("v");
       if (["shorts", "embed", "live", "v"].includes(path[0])) id = path[1];
     }
@@ -34,43 +55,129 @@ function youtubeLink(value, label) {
   }
 }
 
+function webinarLink(value) {
+  if (value === undefined || value === "") return "";
+  try {
+    const url = new URL(requiredText(value, "Webinar link", 2000));
+    if (!["http:", "https:"].includes(url.protocol)) throw new Error();
+    return url.href;
+  } catch {
+    throw new Error("Enter a valid webinar link.");
+  }
+}
+
+function webinarDate(value) {
+  if (value === undefined || value === "") return "";
+  const instant = typeof value === "string" && new Date(value);
+  if (
+    !instant ||
+    !Number.isFinite(instant.getTime()) ||
+    instant.toISOString() !== value
+  ) {
+    throw new Error("Enter a valid webinar date and time.");
+  }
+  return value;
+}
+
+function isAdmin(user) {
+  return (
+    user?.role === "admin" && user.email === process.env.DASHBOARD_ADMIN_EMAIL
+  );
+}
+
 function validateContent(input) {
   const eventAt = input?.eventAt;
   const instant = typeof eventAt === "string" && new Date(eventAt);
-  if (!instant || !Number.isFinite(instant.getTime()) || instant.toISOString() !== eventAt) {
+  if (
+    !instant ||
+    !Number.isFinite(instant.getTime()) ||
+    instant.toISOString() !== eventAt
+  ) {
     throw new Error("Enter a valid event date and time.");
   }
 
   return {
     title: requiredText(input.title, "Title", 200),
     subtitle: requiredText(input.subtitle, "Subtitle", 1000),
-    registrationTitle: requiredText(input.registrationTitle ?? input.title, "Registration title", 200),
-    registrationDescription: requiredText(input.registrationDescription ?? input.subtitle, "Registration description", 1000),
+    registrationTitle: requiredText(
+      input.registrationTitle ?? input.title,
+      "Registration title",
+      200,
+    ),
+    registrationDescription: requiredText(
+      input.registrationDescription ?? input.subtitle,
+      "Registration description",
+      1000,
+    ),
     eventAt,
-    hostVideoUrl: input.hostVideoUrl === "" ? "" : youtubeLink(input.hostVideoUrl, "Host video"),
-    outcomes: list(input.outcomes, "Outcomes", 5, 5).map((text, index) => requiredText(text, "Outcome " + (index + 1), 1000)),
+    webinarUrl: webinarLink(input.webinarUrl),
+    webinarAt: webinarDate(input.webinarAt),
+    hostVideoUrl:
+      input.hostVideoUrl === ""
+        ? ""
+        : youtubeLink(input.hostVideoUrl, "Host video"),
+    outcomes: list(input.outcomes, "Outcomes", 5, 5).map((text, index) =>
+      requiredText(text, "Outcome " + (index + 1), 1000),
+    ),
     whyTitle: requiredText(input.whyTitle, "Why this session title", 200),
-    whyDescription: requiredText(input.whyDescription, "Why this session description", 10000),
+    whyDescription: requiredText(
+      input.whyDescription,
+      "Why this session description",
+      10000,
+    ),
     agenda: list(input.agenda, "Agenda", 1).map((item, index) => ({
-      title: requiredText(item?.title, "Agenda item " + (index + 1) + " title", 200),
-      description: requiredText(item?.description, "Agenda item " + (index + 1) + " description", 3000),
+      title: requiredText(
+        item?.title,
+        "Agenda item " + (index + 1) + " title",
+        200,
+      ),
+      description: requiredText(
+        item?.description,
+        "Agenda item " + (index + 1) + " description",
+        3000,
+      ),
     })),
-    audience: list(input.audience, "Audience", 1).map((text, index) => requiredText(text, "Audience point " + (index + 1), 1000)),
-    clientVideoUrls: list(input.clientVideoUrls, "Client videos", 0).map((url, index) => youtubeLink(url, "Client video " + (index + 1))),
+    audience: list(input.audience, "Audience", 1).map((text, index) =>
+      requiredText(text, "Audience point " + (index + 1), 1000),
+    ),
+    clientVideoUrls: list(input.clientVideoUrls, "Client videos", 0).map(
+      (url, index) => youtubeLink(url, "Client video " + (index + 1)),
+    ),
   };
 }
 
 async function getLandingPage(req, res, next) {
   try {
     const page = await LandingPage.findById(pageId).lean();
-    res.set("Cache-Control", "no-store").json({ content: page?.content ?? null });
+    let content = page?.content ?? null;
+    if (content) {
+      // The joining link is only for admins and registered visitors.
+      const { webinarUrl, ...publicContent } = content;
+      content = publicContent;
+    }
+    res.set("Cache-Control", "no-store").json({ content });
   } catch (error) {
     next(error);
   }
 }
 
+async function getAdminLandingPage(req, res, next) {
+  if (!isAdmin(req.user)) {
+    return res.status(403).json({ message: "Admin access is required." });
+  }
+
+  try {
+    const page = await LandingPage.findById(pageId).lean();
+    return res
+      .set("Cache-Control", "no-store")
+      .json({ content: page?.content ?? null });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function updateLandingPage(req, res, next) {
-  if (req.user?.role !== "admin" || req.user.email !== process.env.DASHBOARD_ADMIN_EMAIL) {
+  if (!isAdmin(req.user)) {
     return res.status(403).json({ message: "Admin access is required." });
   }
 
@@ -82,11 +189,19 @@ async function updateLandingPage(req, res, next) {
   }
 
   try {
-    await LandingPage.updateOne({ _id: pageId }, { $set: { content } }, { upsert: true });
+    await LandingPage.updateOne(
+      { _id: pageId },
+      { $set: { content } },
+      { upsert: true },
+    );
     return res.json({ content });
   } catch (error) {
     return next(error);
   }
 }
 
-module.exports = { getLandingPage, updateLandingPage };
+module.exports = {
+  getLandingPage,
+  getAdminLandingPage,
+  updateLandingPage,
+};
