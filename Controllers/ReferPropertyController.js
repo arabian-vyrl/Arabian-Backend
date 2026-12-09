@@ -462,7 +462,7 @@ const ReferProperty = async (req, res) => {
         lead_source: "Website",
         lead_channel: "Form",
         lead_source_contact: "Referral",
-        leads_default_owner: "info@arabianestates.ae",
+        leads_default_owner: "info.dubai@barnes-international.com",
       };
 
 

@@ -90,7 +90,7 @@ const createOffplanDownload = async (req, res) => {
       lead_source: "Website",
       lead_channel: "Form",
       lead_source_contact: "Off Plan download",
-      leads_default_owner: "info@arabianestates.ae",
+      leads_default_owner: "info.dubai@barnes-international.com",
     };
     
 // {
