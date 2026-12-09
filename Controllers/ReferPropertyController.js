@@ -411,7 +411,7 @@ const ReferProperty = async (req, res) => {
 
     <p>
       <strong>Best Regards,</strong><br/>
-      Arabian Estates
+      BARNES Dubai
     </p>
 
   </div>
@@ -971,7 +971,7 @@ const ReferTrackResetPassword = async (req, res) => {
 
           <p>Please login using this new password.</p>
           <br/>
-          <p>Best Regards,<br/>Arabian Estates</p>
+          <p>Best Regards,<br/>BARNES Dubai</p>
         </div>
       `,
     });
