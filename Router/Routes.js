@@ -16,6 +16,7 @@ const Podcast = require("../Controllers/PodcastController");
 const HeroController = require("../Controllers/HeroContentController");
 const LeaderboardController = require("../Controllers/LeaderboardController");
 const middleWare = require("../Middlewares/VerifyLoginReferralToken");
+const { formLimit, authLimit } = require("../Middlewares/RateLimit");
 const propertyListForm = require("../Controllers/PropertyListForm");
 const propertyValuation = require("../Controllers/PropertyValuation");
 const offPlanListingForm = require("../Controllers/OffPlanController");
@@ -165,7 +166,7 @@ router.get("/image-proxy", async (req, res) => {
 });
 
 // Contact us
-router.post("/Contact", ContactUs.createContact);
+router.post("/Contact", formLimit, ContactUs.createContact);
 router.get("/GetContact", AdminAuthMiddleware, ContactUs.getContacts);
 router.delete("/DeleteContact", AdminAuthMiddleware, ContactUs.deleteContact);
 
@@ -235,13 +236,18 @@ router.get(
 );
 
 // Refer Property Api's
-router.post("/ReferProperty", ReferProperties.ReferProperty);
+router.post(
+  "/ReferProperty",
+  formLimit,
+  require("../Middlewares/ReferralSpamGuard"),
+  ReferProperties.ReferProperty,
+);
 router.get("/AllReferelProperties", ReferProperties.GetAllReferal);
 router.get("/Track-Refer-Lead", ReferProperties.trackQUery);
 router.put("/Update-Refer-Lead", ReferProperties.updateQueryProgress);
 router.get("/Delete-Refer-Lead", ReferProperties.deleteQuery);
 router.post("/refer-track-logout", ReferProperties.Referrerlogout);
-router.post("/refer-password-reset", ReferProperties.ReferTrackResetPassword);
+router.post("/refer-password-reset", authLimit, ReferProperties.ReferTrackResetPassword);
 
 // Blogs Api's
 router.get("/GetBlogs", Blogs.GetAllBlogs);
@@ -306,7 +312,7 @@ router.post(
   CommunityGuides.updateCommunityGuide,
 );
 
-router.post("/off-plan-form", offPlanListingForm.createOffPlanContact);
+router.post("/off-plan-form", formLimit, offPlanListingForm.createOffPlanContact);
 router.get(
   "/off-plan-contacts",
   AdminAuthMiddleware,
@@ -433,7 +439,7 @@ router.post(
 // Category Routes
 
 // Adeel EndPionts
-router.post("/track-referrer", ReferProperties.trackRefer);
+router.post("/track-referrer", authLimit, ReferProperties.trackRefer);
 
 router.get(
   "/verify-referral-token",
@@ -441,7 +447,7 @@ router.get(
   ReferProperties.verifyReferrerToken,
 );
 
-router.post("/propertyValuation", propertyValuation.createPropertyValuation);
+router.post("/propertyValuation", formLimit, propertyValuation.createPropertyValuation);
 router.get(
   "/get-property-valuations",
   AdminAuthMiddleware,
@@ -453,7 +459,7 @@ router.delete(
   propertyValuation.deletePropertyValuation,
 );
 
-router.post("/list-property-form", propertyListForm.createPropertyListForm);
+router.post("/list-property-form", formLimit, propertyListForm.createPropertyListForm);
 router.get(
   "/get-list-property-forms",
   AdminAuthMiddleware,
@@ -485,7 +491,7 @@ router.get(
   GetLocationRedin.getAllRedinLocationFromDatabase,
 );
 
-router.post("/mortgage-quote", MortgageQuote.createMortgageQuote);
+router.post("/mortgage-quote", formLimit, MortgageQuote.createMortgageQuote);
 router.get(
   "/get-all-mortgage-quote",
   AdminAuthMiddleware,
@@ -497,7 +503,7 @@ router.delete(
   MortgageQuote.deleteMortgageQuote,
 );
 
-router.post("/mortgage-approval", MortgageApproval.createMortgageApproval);
+router.post("/mortgage-approval", formLimit, MortgageApproval.createMortgageApproval);
 router.get(
   "/get-all-mortgage-approvals",
   AdminAuthMiddleware,
@@ -511,6 +517,7 @@ router.delete(
 
 router.post(
   "/rental-yield-mortgage-approval",
+  formLimit,
   RentalYieldMortgageApproval.createRentalYieldApproval,
 );
 router.get(
@@ -531,7 +538,9 @@ router.get(
   LandingPageController.getAdminLandingPage,
 );
 router.post(
-  "/reserve-lead", require("../Controllers/ReserveLeadController").registerLead,
+  "/reserve-lead",
+  formLimit,
+  require("../Controllers/ReserveLeadController").registerLead,
 );
 router.put(
   "/landing-page-content",
@@ -539,7 +548,7 @@ router.put(
   LandingPageController.updateLandingPage,
 );
 
-router.post("/auth/login", DashboardLoginAuthController.login);
+router.post("/auth/login", authLimit, DashboardLoginAuthController.login);
 router.get("/auth/refresh-token", DashboardLoginAuthController.refreshToken);
 router.get(
   "/auth/verify",
@@ -557,11 +566,12 @@ router.get("/get-coordinates", testController2.getPropertiesWithCoordinates);
 router.get("/test-controller-geo-pionts", testController.MatchgeoPiont);
 
 // Send Email from Footer
-router.post("/subscribe", footerSubscribeEmail.subscribeEmail);
+router.post("/subscribe", formLimit, footerSubscribeEmail.subscribeEmail);
 
 // Download Brochure & FloorPlan
 router.post(
   "/download-request",
+  formLimit,
   offPlanDownloadController.createOffplanDownload,
 );
 router.get(
@@ -727,7 +737,7 @@ router.get("/agents/admin/performance", async (req, res) => {
 // router.get("/All-Hero-filters", AllFilter.specializedFilter);
 
 // Property Listing route (Post Route for listing property)
-router.post("/list-property", ListProperty);
+router.post("/list-property", formLimit, ListProperty);
 // router.get("/get-sale-force-token", GenerateSaleForceToken.generateSaleForceToken)
 
 // Will Run Cors, main parser route

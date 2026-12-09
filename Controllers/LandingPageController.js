@@ -67,16 +67,23 @@ function webinarLink(value) {
 }
 
 function webinarDate(value) {
-  if (value === undefined || value === "") return "";
-  const instant = typeof value === "string" && new Date(value);
+  const typed = typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value);
+  const parsed = typed && new Date(`${value}:00Z`);
   if (
-    !instant ||
-    !Number.isFinite(instant.getTime()) ||
-    instant.toISOString() !== value
+    !parsed ||
+    !Number.isFinite(parsed.getTime()) ||
+    parsed.toISOString().slice(0, 16) !== value
   ) {
     throw new Error("Enter a valid webinar date and time.");
   }
   return value;
+}
+
+function webinarCountry(value) {
+  if (typeof value !== "string" || !value.trim() || value.trim().length > 100) {
+    throw new Error("Select the webinar country.");
+  }
+  return value.trim();
 }
 
 function isAdmin(user) {
@@ -86,16 +93,6 @@ function isAdmin(user) {
 }
 
 function validateContent(input) {
-  const eventAt = input?.eventAt;
-  const instant = typeof eventAt === "string" && new Date(eventAt);
-  if (
-    !instant ||
-    !Number.isFinite(instant.getTime()) ||
-    instant.toISOString() !== eventAt
-  ) {
-    throw new Error("Enter a valid event date and time.");
-  }
-
   return {
     title: requiredText(input.title, "Title", 200),
     subtitle: requiredText(input.subtitle, "Subtitle", 1000),
@@ -109,9 +106,9 @@ function validateContent(input) {
       "Registration description",
       1000,
     ),
-    eventAt,
     webinarUrl: webinarLink(input.webinarUrl),
-    webinarAt: webinarDate(input.webinarAt),
+    webinarAt: webinarDate(input?.webinarAt),
+    webinarCountry: webinarCountry(input?.webinarCountry),
     hostVideoUrl:
       input.hostVideoUrl === ""
         ? ""

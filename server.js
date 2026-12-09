@@ -232,16 +232,11 @@ setupCronJobs();
 schedulePropertySync();
 
 
-
-// No need to Open this is the old code
-// scheduleNewOffPlanSync();
-
-// Wellington -> PIXXI off-plan sync (insert / update / delete stale), daily
 scheduleWellingtonPIXXISync();
-
 
 // Then mount your API routes
 
+app.use(require("./Middlewares/RateLimit").apiLimit);
 app.use("/", router);
 
 // Google Reviews 

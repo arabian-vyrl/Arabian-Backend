@@ -21,18 +21,20 @@ const escapeHtml = (value) =>
 async function sendWebinarEmail(
   to,
   firstName,
-  { webinarUrl = "", webinarAt = "" },
-  visitorTimeZone,
+  { webinarUrl = "", webinarAt = "", webinarCountry = "" },
 ) {
   if (!webinarUrl && !webinarAt) {
     console.warn("Webinar email skipped: no webinar link or date is set.");
     return false;
   }
-  const date = new Date(webinarAt || NaN);
-  // Same rule as the landing page: UK visitors get UK time, everyone else UAE time.
-  const isUk = visitorTimeZone === "Europe/London";
-  const timeZone = isUk ? "Europe/London" : "Asia/Dubai";
-  const zoneLabel = isUk ? "UK Time" : "UAE Time, GMT+4";
+  const typed = String(webinarAt).endsWith("Z")
+    ? new Date(Date.parse(webinarAt) + 4 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 16)
+    : webinarAt;
+  const date = new Date(typed ? `${typed}:00Z` : NaN);
+  const timeZone = "UTC";
+  const zoneLabel = webinarCountry;
   const format = (locale, options) =>
     Number.isFinite(date.getTime())
       ? date.toLocaleString(locale, { timeZone, ...options })
@@ -59,7 +61,7 @@ async function sendWebinarEmail(
       "Webinar Details",
       [
         day && `Date: ${day}`,
-        time && `Time: ${time} (${zoneLabel})`,
+        time && `Time: ${time}${zoneLabel ? ` (${zoneLabel})` : ""}`,
         "Location: Online Webinar",
       ]
         .filter(Boolean)
@@ -77,7 +79,7 @@ async function sendWebinarEmail(
             <p><strong>Webinar Details</strong></p>
             <p>
               ${day ? `Date: ${day}<br>` : ""}
-              ${time ? `Time: ${time} (${zoneLabel})<br>` : ""}
+              ${time ? `Time: ${time}${zoneLabel ? ` (${escapeHtml(zoneLabel)})` : ""}<br>` : ""}
               Location: Online Webinar
             </p>
             ${
@@ -119,6 +121,7 @@ async function webinarDetails() {
     return {
       webinarUrl: page?.content?.webinarUrl || "",
       webinarAt: page?.content?.webinarAt || "",
+      webinarCountry: page?.content?.webinarCountry || "",
     };
   } catch (error) {
     console.error("Webinar details lookup failed", error.message);
@@ -205,7 +208,7 @@ async function registerLead(req, res) {
     const appended = await append.json();
     const details = await webinarDetails();
     // Not awaited: a slow or failed email must not hold up or fail the registration.
-    sendWebinarEmail(email, firstName, details, field("timeZone"))
+    sendWebinarEmail(email, firstName, details)
       .then(
         (sent) =>
           sent &&
