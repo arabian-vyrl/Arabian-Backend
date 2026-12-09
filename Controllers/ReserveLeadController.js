@@ -18,6 +18,8 @@ const mailer = nodemailer.createTransport({
 const escapeHtml = (value) =>
   value.replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
 
+const COMMUNITY_LINK = "https://chat.whatsapp.com/CXrThWELVjZJmzSAp59aHt";
+
 async function sendWebinarEmail(
   to,
   firstName,
@@ -68,6 +70,7 @@ async function sendWebinarEmail(
         .join("\n"),
       webinarUrl && joinText,
       webinarUrl && `Join the Webinar: ${webinarUrl}`,
+      `Join our WhatsApp community: ${COMMUNITY_LINK}`,
       "We look forward to sharing valuable insights and welcoming you to the session.",
       "Warm regards,\nThe BARNES Dubai Team",
     ]
@@ -89,6 +92,8 @@ async function sendWebinarEmail(
             <p>If the button above does not work, please copy and paste the following link into your browser:<br>${link}</p>`
                 : ""
             }
+            <p>Stay connected and receive updates by joining our community:</p>
+            <p><a href="${COMMUNITY_LINK}" style="display:inline-block;padding:12px 24px;background:#25D366;color:#ffffff;text-decoration:none;border-radius:4px">Join our WhatsApp Community</a></p>
             <p>We look forward to sharing valuable insights and welcoming you to the session.</p>
             <p>Warm regards,<br>The BARNES Dubai Team</p>
           </div>`,
