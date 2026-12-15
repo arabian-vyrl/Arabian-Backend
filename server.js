@@ -166,7 +166,8 @@ app.use(
       "https://arabian-com.netlify.app",
       "https://arabianestates.com",
       "https://araabian.netlify.app",
-      "https://barnes-dubai.com"
+      "https://barnes-dubai.com",
+      "https://barnes-london.netlify.app/"
     ],
     credentials: true,
   }),
