@@ -11,13 +11,37 @@ const transporter = nodemailer.createTransport({
   },
 });
 
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const dubaiTime = () => new Date().toLocaleString("en-GB", { timeZone: "Asia/Dubai", dateStyle: "long", timeStyle: "short" }) + " (Dubai time)";
+
+// Shared BARNES email layout. rows: [[label, value, href?]]; message and note are optional.
+const brandedEmail = ({ brand = "BARNES MAGAZINE ARABIA", subtitle, rows, message, note }) => {
+  const label = "padding:8px 0;color:#777;font-size:12px;letter-spacing:1px;text-transform:uppercase;width:110px;vertical-align:top";
+  const rowHtml = rows.map(([k, v, href]) =>
+    `<tr><td style="${label}">${esc(k)}</td><td style="padding:8px 0">${href ? `<a href="${esc(href)}" style="color:#b5002f">${esc(v)}</a>` : esc(v)}</td></tr>`).join("");
+  const html = `
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#222">
+  <div style="border-bottom:2px solid #b5002f;padding:16px 0">
+    <div style="font-size:18px;letter-spacing:2px">${esc(brand)}</div>
+    <div style="font-size:13px;color:#777;margin-top:4px">${esc(subtitle)}</div>
+  </div>
+  <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px">${rowHtml}</table>
+  ${message ? `<div style="font-size:12px;color:#777;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Message</div>
+  <div style="background:#f6f6f6;padding:16px;font-size:14px;line-height:1.6;white-space:pre-wrap">${esc(message)}</div>` : ""}
+  ${note ? `<p style="font-size:12px;color:#999;margin-top:24px">${esc(note)}</p>` : ""}
+</div>`;
+  const text = [subtitle, "", ...rows.map(([k, v]) => `${k}: ${v}`), ...(message ? ["", "Message:", message] : []), ...(note ? ["", note] : [])].join("\n");
+  return { html, text };
+};
+
+const SUBSCRIBE_SOURCES = { magazine: "BARNES Magazine Arabia page", footer: "Website footer" };
+
 const subscribeEmail = async (req, res) => {
   try {
-    const { email } = req.body;
+    const { email, source } = req.body || {};
 
-    console.log("Email", email)
     // Validation
-    if (!email) {
+    if (typeof email !== "string" || !email || email.length > 254) {
       return res.status(400).json({
         success: false,
         message: "Email is required.",
@@ -30,12 +54,18 @@ const subscribeEmail = async (req, res) => {
         message: "Invalid email format.",
       });
     }
+    const from = SUBSCRIBE_SOURCES[source] || SUBSCRIBE_SOURCES.footer;
     const mailOptions = {
-      from: `"Website Subscription" <${process.env.ZOHO_USER}>`,
+      from: { name: "BARNES Newsletter", address: process.env.ZOHO_USER },
       replyTo: email,
       to: process.env.ZOHO_USER,
-      subject: "New Email Subscription",
-      html: `<p>New subscriber email: <strong>${email}</strong></p>`,
+      subject: `New newsletter subscriber: ${email}`,
+      ...brandedEmail({
+        brand: source === "magazine" ? "BARNES MAGAZINE ARABIA" : "BARNES",
+        subtitle: "New newsletter subscription",
+        rows: [["Email", email, `mailto:${email}`], ["Signed up on", from], ["Received", dubaiTime()]],
+        note: "Please add this address to the newsletter mailing list.",
+      }),
     };
     await transporter.sendMail(mailOptions);
     res.status(200).json({
@@ -134,11 +164,7 @@ const contactMagazine = async (req, res) => {
     return res.status(400).json({ success: false, message: "Enter a valid name, email and message." });
   }
 
-  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const cleanName = name.trim();
-  const cleanMessage = message.trim();
-  const sentAt = new Date().toLocaleString("en-GB", { timeZone: "Asia/Dubai", dateStyle: "long", timeStyle: "short" });
-  const label = "padding:8px 0;color:#777;font-size:12px;letter-spacing:1px;text-transform:uppercase;width:110px;vertical-align:top";
 
   try {
     await transporter.sendMail({
@@ -146,33 +172,12 @@ const contactMagazine = async (req, res) => {
       to: process.env.MAGAZINE_CONTACT_TO?.trim() || "R.crichton@barnes-international.com",
       replyTo: { name: cleanName, address: email },
       subject: `New magazine enquiry from ${cleanName}`,
-      text: [
-        "New enquiry from the BARNES Magazine Arabia page",
-        "",
-        "Name: " + cleanName,
-        "Email: " + email,
-        "Received: " + sentAt + " (Dubai time)",
-        "",
-        "Message:",
-        cleanMessage,
-        "",
-        "Reply to this email to respond directly to " + cleanName + ".",
-      ].join("\n"),
-      html: `
-<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:0 auto;color:#222">
-  <div style="border-bottom:2px solid #b5002f;padding:16px 0">
-    <div style="font-size:18px;letter-spacing:2px">BARNES MAGAZINE ARABIA</div>
-    <div style="font-size:13px;color:#777;margin-top:4px">New enquiry from the "Contact the magazine" form</div>
-  </div>
-  <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:14px">
-    <tr><td style="${label}">Name</td><td style="padding:8px 0">${esc(cleanName)}</td></tr>
-    <tr><td style="${label}">Email</td><td style="padding:8px 0"><a href="mailto:${esc(email)}" style="color:#b5002f">${esc(email)}</a></td></tr>
-    <tr><td style="${label}">Received</td><td style="padding:8px 0">${esc(sentAt)} (Dubai time)</td></tr>
-  </table>
-  <div style="font-size:12px;color:#777;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Message</div>
-  <div style="background:#f6f6f6;padding:16px;font-size:14px;line-height:1.6;white-space:pre-wrap">${esc(cleanMessage)}</div>
-  <p style="font-size:12px;color:#999;margin-top:24px">Reply to this email to respond directly to ${esc(cleanName)}.</p>
-</div>`,
+      ...brandedEmail({
+        subtitle: 'New enquiry from the "Contact the magazine" form',
+        rows: [["Name", cleanName], ["Email", email, `mailto:${email}`], ["Received", dubaiTime()]],
+        message: message.trim(),
+        note: `Reply to this email to respond directly to ${cleanName}.`,
+      }),
     });
     return res.status(200).json({ success: true });
   } catch (error) {
