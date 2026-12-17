@@ -567,6 +567,7 @@ router.get("/test-controller-geo-pionts", testController.MatchgeoPiont);
 
 // Send Email from Footer
 router.post("/subscribe", formLimit, footerSubscribeEmail.subscribeEmail);
+router.post("/magazine/contact", formLimit, footerSubscribeEmail.contactMagazine);
 
 // Download Brochure & FloorPlan
 router.post(

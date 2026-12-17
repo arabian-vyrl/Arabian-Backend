@@ -124,6 +124,32 @@ const subscribeEmail = async (req, res) => {
 //   }
 // };
 
+const contactMagazine = async (req, res) => {
+  const { name, email, message } = req.body || {};
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (typeof name !== "string" || !name.trim() || name.length > 150 ||
+      typeof email !== "string" || email.length > 254 || !emailRegex.test(email) ||
+      typeof message !== "string" || !message.trim() || message.length > 5000) {
+    return res.status(400).json({ success: false, message: "Enter a valid name, email and message." });
+  }
+
+  try {
+    await transporter.sendMail({
+      from: { name: "BARNES Magazine Arabia", address: process.env.ZOHO_USER },
+      to: "R.crichton@barnes-international.com",
+      replyTo: email,
+      subject: "New BARNES Magazine Arabia enquiry",
+      text: ["Name: " + name.trim(), "Email: " + email, "", message.trim()].join("\n"),
+    });
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error("Magazine contact email failed:", error.code || error.name);
+    return res.status(500).json({ success: false, message: "Could not send your message." });
+  }
+};
+
 module.exports = {
+  contactMagazine,
   subscribeEmail,
 };  
